@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIR RABBANI | AMIRVERSE</title>
+<link rel="stylesheet" href="/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="nav"><div class="wrap nav-in">
+  <div class="brand">AMIR RABBANI<small>AMIRVERSE</small></div>
+  <button class="burger" onclick="document.querySelector('.links').classList.toggle('open')">☰</button>
+  <div class="links">
+    <a href="#home">Home</a><a href="#about">About</a><a href="#education">Education</a>
+    <a href="#experience">Experience</a><a href="#projects">Projects</a>
+    <a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="home"><div class="wrap">
+  <span class="kicker">PORTFOLIO <b>★</b> EST. 2024 <b>★</b> PADANG, ID — GAS!</span>
+  <h1 class="giant">AMIR<br><span class="row2">VERSE</span></h1>
+  <div class="sticker-row"><span class="stk y">★ Business Admin Kid</span><span class="stk p">Open for collab</span><span class="stk l">Padang → The World</span></div>
+  <div class="hero-grid">
+    <div>
+      <div class="photo-frame" id="photoFrame">
+        <div class="ph">FOTO PROFIL — placeholder netral.<br>Ganti via dashboard /admin</div>
+      </div>
+      <div class="photo-cap"><span id="capName">AMIR RABBANI AWWAB</span><span>FIG. 01</span></div>
+    </div>
+    <div class="hero-meta">
+      <div><b id="mIdentity">Mahasiswa D3 Administrasi Bisnis</b><br><span id="mInst">Politeknik Negeri Padang • 2024–2027</span></div>
+      <div id="mTagline">Admin, Komunikasi &amp; Organisasi</div>
+      <div><a href="#about">↓ SCROLL FOR THE CERITA, BESTIE</a></div>
+    </div>
+  </div>
+  <div class="marquee"><span>&nbsp;AMIRVERSE ★ NO KARBIT, NO GIMMICK ★ ADMIN ★ KOMUNIKASI ★ LEADERSHIP ★ GAS TERUS ★ AMIRVERSE ★ NO KARBIT, NO GIMMICK ★ ADMIN ★ KOMUNIKASI ★ LEADERSHIP ★ GAS TERUS ★&nbsp;</span></div>
+</div></header>
+
+<section id="about"><div class="wrap reveal">
+  <div class="sec-head"><span class="num">01</span><h2>About Me</h2><span class="sub">/ who am I sih?</span></div>
+  <div class="card"><p class="bio" id="bio">Memuat biografi…</p></div>
+</div></section>
+
+<section id="education"><div class="wrap reveal">
+  <div class="sec-head"><span class="num">02</span><h2>Education</h2><span class="sub">/ track sekolah, no skip</span></div>
+  <div class="timeline" id="eduList"></div>
+</div></section>
+
+<section id="experience"><div class="wrap reveal">
+  <div class="sec-head"><span class="num">03</span><h2>Experience</h2><span class="sub">/ organisasi + magang era</span></div>
+  <h3 style="font-family:var(--font-d)">🔥 ORGANISASI — WHERE I LEAD</h3>
+  <div class="timeline" id="orgList"></div>
+  <h3 style="font-family:var(--font-d);margin-top:30px">💼 PROFESIONAL — REAL WORLD ARC</h3>
+  <div id="profList"></div>
+  <h3 style="font-family:var(--font-d);margin-top:30px">⚡ SKILL SET — SENJATA GUE</h3>
+  <div class="skills" id="skillList"></div>
+</div></section>
+
+<section id="projects"><div class="wrap reveal">
+  <div class="sec-head"><span class="num">04</span><h2>Projects</h2><span class="sub">/ cuma 1, tapi legit</span></div>
+  <div class="card" id="projectCard"></div>
+</div></section>
+
+<section id="gallery"><div class="wrap reveal">
+  <div class="sec-head"><span class="num">05</span><h2>Gallery</h2><span class="sub">/ klik foto = zoom, fr!</span></div>
+  <div id="albums"><p>Belum ada album.</p></div>
+</div></section>
+
+<section id="contact"><div class="wrap reveal">
+  <div class="sec-head"><span class="num">06</span><h2>Contact</h2><span class="sub">/ gas connect, jangan ghosting</span></div>
+  <div class="card">
+    <p class="big-cta">Punya project seru? Let's talk!</p>
+    <p style="font-size:18px;margin:0">Mau diskusi organisasi, administrasi, atau collab bareng? My email is open — slide in aja, fast respon (kecuali lagi rapat 😎).</p>
+    <h3 id="cEmail" style="font-family:var(--font-d);font-size:clamp(16px,3vw,26px);overflow-wrap:anywhere"></h3>
+    <div class="btns">
+      <a class="btn dark" id="bEmail" href="#">Email ↗</a>
+      <a class="btn" id="bIg" href="#" target="_blank" rel="noopener">Instagram ↗</a>
+      <a class="btn" id="bLi" href="#" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">© <span id="yr"></span> AMIR RABBANI AWWAB — AMIRVERSE. Made with ☕ in Padang. Admin? <a href="/admin">Login sini →</a></div></footer>
+<div id="lightbox"><button onclick="document.getElementById('lightbox').classList.remove('open')">✕</button><img id="lbImg" alt=""></div>
+<script src="/js/public.js"></script>
+</body>
+</html>

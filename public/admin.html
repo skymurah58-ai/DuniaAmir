@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — AMIRVERSE</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.admin{max-width:860px;margin:0 auto;padding:20px}
+.login{max-width:380px;margin:8vh auto;border:4px solid var(--ink);background:#fff;padding:26px;box-shadow:8px 8px 0 var(--red)}
+input,textarea,select{width:100%;border:3px solid var(--ink);padding:10px;font:inherit;margin:6px 0;background:#fff}
+textarea{min-height:110px}
+button.b{border:3px solid var(--ink);background:var(--ink);color:var(--yel);font-weight:700;padding:10px 16px;cursor:pointer;text-transform:uppercase;font-size:13px;letter-spacing:1px;box-shadow:4px 4px 0 var(--red)}
+button.b.ghost{background:#fff;color:var(--ink)}
+button.b.danger{background:var(--red);color:#fff;border-color:var(--ink)}
+.row{border:3px solid var(--ink);background:#fff;padding:14px;margin:10px 0;box-shadow:5px 5px 0 var(--ink)}
+.tabs{position:sticky;top:62px;background:var(--paper);padding:10px 0;display:flex;gap:8px;overflow-x:auto;border-bottom:2px solid var(--ink)}
+.tabs button{white-space:nowrap;border:3px solid var(--ink);background:#fff;padding:8px 12px;font-weight:700;cursor:pointer;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff}
+.pane{display:none}.pane.on{display:block}
+img.prev{width:110px;height:130px;object-fit:cover;border:3px solid var(--ink);filter:grayscale(100%)}
+.thumbrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbrow div{border:3px solid var(--ink);padding:6px;background:var(--yel);font-size:12px;max-width:150px}
+.thumbrow img{width:130px;height:100px;object-fit:cover;display:block}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap nav-in">
+  <div class="brand">AMIRVERSE<small>ADMIN</small></div>
+  <div><a href="/">← publik</a> <button class="b" id="logoutBtn" style="display:none;margin-left:10px">Logout</button></div>
+</div></nav>
+<div class="admin">
+  <div id="loginBox" class="login">
+    <h2 style="font-size:28px">LOGIN</h2>
+    <p style="color:#666;font-size:14px">Login asli (session + bcrypt). Kredensial default ada di README — segera ganti.</p>
+    <input id="u" placeholder="Username" autocomplete="username">
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="b" id="loginBtn" style="width:100%">Masuk →</button>
+    <p id="loginErr" style="color:#c00"></p>
+  </div>
+  <div id="dash" style="display:none">
+    <div class="tabs" id="tabs">
+      <button data-p="p-profile" class="on">Profil</button>
+      <button data-p="p-edu">Pendidikan</button>
+      <button data-p="p-org">Organisasi</button>
+      <button data-p="p-prof">Profesional</button>
+      <button data-p="p-proj">Proyek</button>
+      <button data-p="p-gal">Galeri</button>
+      <button data-p="p-soc">Sosial</button>
+      <button data-p="p-sec">Keamanan</button>
+    </div>
+    <div class="pane on" id="p-profile"><h2>Profil</h2><div class="row">
+      <img id="photoPrev" class="prev" alt=""><br>
+      <input type="file" id="photoFile" accept="image/*">
+      <button class="b" id="upPhoto">Upload & jadikan foto profil</button>
+      <input id="f-name" placeholder="Nama"><input id="f-tagline" placeholder="Tagline">
+      <input id="f-identity" placeholder="Identitas"><input id="f-inst" placeholder="Institusi">
+      <input id="f-period" placeholder="Periode"><input id="f-email" placeholder="Email">
+      <textarea id="f-bio" placeholder="Biografi"></textarea>
+      <button class="b" id="saveProfile">Simpan profil</button> <span id="msgP"></span>
+    </div></div>
+    <div class="pane" id="p-edu"><h2>Pendidikan</h2><div id="eduRows"></div><div class="row">
+      <b>+ Tambah</b><input id="ne-s" placeholder="Sekolah"><input id="ne-p" placeholder="Periode (cth 2024–2027)"><button class="b" id="addEdu">Tambah</button></div></div>
+    <div class="pane" id="p-org"><h2>Organisasi</h2><div id="orgRows"></div><div class="row">
+      <b>+ Tambah</b><input id="no-t" placeholder="Jabatan"><input id="no-o" placeholder="Organisasi"><input id="no-p" placeholder="Periode"><input id="no-d" placeholder="Deskripsi"><button class="b" id="addOrg">Tambah</button></div></div>
+    <div class="pane" id="p-prof"><h2>Profesional</h2><p style="color:#666">Hanya tampilkan perusahaan, unit & periode — tanpa detail pekerjaan.</p><div id="profRows"></div><div class="row">
+      <b>+ Tambah</b><input id="np-c" placeholder="Perusahaan"><input id="np-u" placeholder="Unit"><input id="np-p" placeholder="Periode"><button class="b" id="addProf">Tambah</button></div></div>
+    <div class="pane" id="p-proj"><h2>Proyek — Skena Digital</h2><div class="row">
+      <input id="pj-name"><input id="pj-role"><input id="pj-field"><input id="pj-output"><input id="pj-status"><textarea id="pj-desc" placeholder="Deskripsi tambahan (opsional)"></textarea>
+      <button class="b" id="saveProj">Simpan proyek</button> <span id="msgJ"></span></div></div>
+    <div class="pane" id="p-gal"><h2>Galeri</h2><div id="albRows"></div><div class="row">
+      <b>+ Album baru</b><input id="na-t" placeholder="Judul album"><input id="na-d" placeholder="Deskripsi"><button class="b" id="addAlb">Buat album</button></div></div>
+    <div class="pane" id="p-soc"><h2>Media sosial</h2><div class="row">
+      <input id="s-ig" placeholder="Instagram (cth @user)"><input id="s-li" placeholder="LinkedIn URL"><input id="s-em" placeholder="Email">
+      <button class="b" id="saveSoc">Simpan</button> <span id="msgS"></span></div></div>
+    <div class="pane" id="p-sec"><h2>Keamanan</h2><div class="row">
+      <input id="c-old" type="password" placeholder="Password lama"><input id="c-new" type="password" placeholder="Password baru (min 6)"><button class="b" id="chPw">Ganti password</button> <span id="msgC"></span></div></div>
+  </div>
+</div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
