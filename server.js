@@ -5,6 +5,7 @@
  */
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
@@ -24,8 +25,9 @@ if (!ADMIN_USERNAME || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
 }
 
 const ROOT = __dirname;
-const DATA_DIR = path.join(ROOT, 'data');
-const UPLOAD_DIR = path.join(ROOT, 'uploads');
+const RUNTIME_DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'amirverse') : ROOT;
+const DATA_DIR = path.join(RUNTIME_DIR, 'data');
+const UPLOAD_DIR = path.join(RUNTIME_DIR, 'uploads');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 

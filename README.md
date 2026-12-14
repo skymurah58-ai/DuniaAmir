@@ -30,6 +30,12 @@ Buka:
 Saat database kosong, akun admin dibuat menggunakan `ADMIN_USERNAME` dan `ADMIN_PASSWORD`.
 Kredensial tidak memiliki nilai bawaan; atur keduanya sebelum server pertama kali dijalankan.
 
+### Deploy ke Vercel
+
+Tambahkan `SESSION_SECRET`, `ADMIN_USERNAME`, dan `ADMIN_PASSWORD` di Project Settings → Environment Variables, lalu deploy ulang. File `.env` lokal tidak diunggah.
+
+Di Vercel, SQLite dan upload ditulis ke direktori sementara fungsi. Isinya bisa hilang saat fungsi dibuat ulang dan tidak cocok untuk penyimpanan persisten. Gunakan database dan penyimpanan file eksternal sebelum mengandalkan perubahan dari dashboard admin.
+
 ## 2. Struktur file
 
 ```
