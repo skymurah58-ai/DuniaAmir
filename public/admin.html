@@ -21,6 +21,7 @@ img.prev{width:110px;height:130px;object-fit:cover;border:3px solid var(--ink);f
 .thumbrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .thumbrow div{border:3px solid var(--ink);padding:6px;background:var(--yel);font-size:12px;max-width:150px}
 .thumbrow img{width:130px;height:100px;object-fit:cover;display:block}
+.error{color:#c00;font-weight:700}
 </style>
 </head>
 <body>
@@ -48,6 +49,7 @@ img.prev{width:110px;height:130px;object-fit:cover;border:3px solid var(--ink);f
       <button data-p="p-soc">Sosial</button>
       <button data-p="p-sec">Keamanan</button>
     </div>
+    <p id="dashboardStatus" role="status" aria-live="polite"></p>
     <div class="pane on" id="p-profile"><h2>Profil</h2><div class="row">
       <img id="photoPrev" class="prev" alt=""><br>
       <input type="file" id="photoFile" accept="image/*">
@@ -58,24 +60,19 @@ img.prev{width:110px;height:130px;object-fit:cover;border:3px solid var(--ink);f
       <textarea id="f-bio" placeholder="Biografi"></textarea>
       <button class="b" id="saveProfile">Simpan profil</button> <span id="msgP"></span>
     </div></div>
-    <div class="pane" id="p-edu"><h2>Pendidikan</h2><div id="eduRows"></div><div class="row">
-      <b>+ Tambah</b><input id="ne-s" placeholder="Sekolah"><input id="ne-p" placeholder="Periode (cth 2024–2027)"><button class="b" id="addEdu">Tambah</button></div></div>
-    <div class="pane" id="p-org"><h2>Organisasi</h2><div id="orgRows"></div><div class="row">
-      <b>+ Tambah</b><input id="no-t" placeholder="Jabatan"><input id="no-o" placeholder="Organisasi"><input id="no-p" placeholder="Periode"><input id="no-d" placeholder="Deskripsi"><button class="b" id="addOrg">Tambah</button></div></div>
-    <div class="pane" id="p-prof"><h2>Profesional</h2><p style="color:#666">Hanya tampilkan perusahaan, unit & periode — tanpa detail pekerjaan.</p><div id="profRows"></div><div class="row">
-      <b>+ Tambah</b><input id="np-c" placeholder="Perusahaan"><input id="np-u" placeholder="Unit"><input id="np-p" placeholder="Periode"><button class="b" id="addProf">Tambah</button></div></div>
-    <div class="pane" id="p-proj"><h2>Proyek — Skena Digital</h2><div class="row">
-      <input id="pj-name"><input id="pj-role"><input id="pj-field"><input id="pj-output"><input id="pj-status"><textarea id="pj-desc" placeholder="Deskripsi tambahan (opsional)"></textarea>
-      <button class="b" id="saveProj">Simpan proyek</button> <span id="msgJ"></span></div></div>
+    <div class="pane" id="p-edu"><h2>Pendidikan</h2><div id="eduRows"></div></div>
+    <div class="pane" id="p-org"><h2>Organisasi</h2><div id="orgRows"></div></div>
+    <div class="pane" id="p-prof"><h2>Profesional</h2><p style="color:#666">Pengalaman kerja dan magang.</p><div id="profRows"></div></div>
+    <div class="pane" id="p-proj"><h2>Proyek</h2><div id="projectRows"></div></div>
     <div class="pane" id="p-gal"><h2>Galeri</h2><div id="albRows"></div><div class="row">
-      <b>+ Album baru</b><input id="na-t" placeholder="Judul album"><input id="na-d" placeholder="Deskripsi"><button class="b" id="addAlb">Buat album</button></div></div>
+      <b>+ Album baru</b><input id="na-t" placeholder="Judul album" required><textarea id="na-d" placeholder="Deskripsi album"></textarea><button class="b" id="addAlb">Buat album</button></div></div>
     <div class="pane" id="p-soc"><h2>Media sosial</h2><div class="row">
       <input id="s-ig" placeholder="Instagram (cth @user)"><input id="s-li" placeholder="LinkedIn URL"><input id="s-em" placeholder="Email">
       <button class="b" id="saveSoc">Simpan</button> <span id="msgS"></span></div></div>
     <div class="pane" id="p-sec"><h2>Keamanan</h2><div class="row">
-      <input id="c-old" type="password" placeholder="Password lama"><input id="c-new" type="password" placeholder="Password baru (min 6)"><button class="b" id="chPw">Ganti password</button> <span id="msgC"></span></div></div>
+      <input id="c-old" type="password" placeholder="Password lama" autocomplete="current-password"><input id="c-new" type="password" placeholder="Password baru (min 12)" autocomplete="new-password"><button class="b" id="chPw">Ganti password</button> <span id="msgC"></span></div></div>
   </div>
 </div>
-<script src="/js/admin.js"></script>
+<script type="module" src="/js/admin.js"></script>
 </body>
 </html>

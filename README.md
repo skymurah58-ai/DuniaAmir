@@ -1,69 +1,44 @@
-# AMIR RABBANI | AMIRVERSE
+# AMIRVERSE
 
-Portfolio editorial Gen-Z (hitam / putih / abu-abu + 1 aksen) + dashboard admin beneran.
-Bukan mockup: konten publik tersimpan di database SQLite, foto tersimpan di `uploads/`, login admin pakai session + bcrypt.
+Portofolio AMIRVERSE mempertahankan halaman publik dan dashboard admin yang sudah ada. Data baru dibaca dan disimpan melalui Appwrite; Vercel hanya menyajikan hasil build statis.
 
-## 1. Cara menjalankan lokal
+## Menjalankan lokal
 
-```bash
-cd amirverse
+Persyaratan: Node.js 22.12 atau lebih baru.
+
+```sh
 npm install
-cp .env.example .env
-# Isi SESSION_SECRET dengan string acak minimal 32 karakter,
-# lalu atur ADMIN_USERNAME dan ADMIN_PASSWORD (minimal 12 karakter).
-npm start
+npm run dev
 ```
 
-Konfigurasi `.env` wajib diisi sebelum menjalankan server. Buat secret acak dengan:
+Buka `http://localhost:5173` untuk halaman publik dan `http://localhost:5173/admin` untuk dashboard.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+Build produksi:
+
+```sh
+npm run build
 ```
 
-Server memerlukan Node.js 22.9 atau lebih baru.
+Vercel menggunakan `vercel.json`, perintah `npm run build`, dan output directory `dist`.
 
-Buka:
+## Appwrite
 
-- Publik: http://localhost:3000
-- Admin: http://localhost:3000/admin
+Konfigurasi endpoint, project, database, tabel, bucket, dan User ID admin berada di `src/lib/appwrite.js`. ID tersebut merupakan konfigurasi publik; tidak ada API key istimewa atau password di frontend.
 
-Saat database kosong, akun admin dibuat menggunakan `ADMIN_USERNAME` dan `ADMIN_PASSWORD`.
-Kredensial tidak memiliki nilai bawaan; atur keduanya sebelum server pertama kali dijalankan.
+Login menerima username `@amirr`, lalu menggunakan akun Appwrite yang sudah ada. Dashboard memeriksa User ID akun setelah login. Tidak ada pendaftaran akun atau verifikasi email pada alur login ini.
 
-### Deploy ke Vercel
+Pastikan platform lokal dan domain Vercel terdaftar pada Appwrite. Izin tabel harus mengizinkan pengunjung membaca data publik dan hanya User ID admin membuat, mengubah, atau menghapus baris. Bucket harus mengizinkan baca publik dan operasi tulis hanya untuk admin. Izin Appwrite adalah batas keamanan; menyembunyikan halaman admin bukan pengamanan data.
 
-Tambahkan `SESSION_SECRET`, `ADMIN_USERNAME`, dan `ADMIN_PASSWORD` di Project Settings → Environment Variables, lalu deploy ulang. File `.env` lokal tidak diunggah.
+Kolom yang digunakan:
 
-Di Vercel, SQLite dan upload ditulis ke direktori sementara fungsi. Isinya bisa hilang saat fungsi dibuat ulang dan tidak cocok untuk penyimpanan persisten. Gunakan database dan penyimpanan file eksternal sebelum mengandalkan perubahan dari dashboard admin.
+- `profile`: kolom yang sudah ada (`full_name`, `headline`, `bio`, `profile_image_id`, `email`, `instagram_url`, `linkedin_url`) ditambah `identity`, `institution`, dan `period` (String).
+- `education`: `institution`, `qualification`, `period`, `description` (String), `sort_order` (Integer).
+- `experience`: `position`, `organization`, `period`, `category`, `description` (String), `sort_order` (Integer).
+- `projects`: `title`, `tagline`, `field`, `output`, `description`, `status`, `role` (String), `sort_order` (Integer).
+- `gallery`: `title`, `album_description`, `caption`, `image` (String; `image` opsional untuk album kosong), `sort_order` (Integer).
 
-## 2. Struktur file
+Tambahkan kolom yang belum tersedia pada tabel Appwrite yang sudah ada; jangan membuat tabel duplikat. `image` dan `profile_image_id` menyimpan File ID dari bucket, bukan URL lokal. Bucket perlu mengizinkan gambar JPEG, PNG, WebP, GIF, dan BMP dengan batas ukuran maksimal 5 MB.
 
-```
-amirverse/
-  server.js            → Express API + auth + upload + SQLite (node:sqlite)
-  package.json
-  .env.example         → konfigurasi (PORT, SESSION_SECRET, ADMIN_*)
-  public/
-    index.html         → halaman publik (Home, About, Education, Experience, Projects, Gallery, Contact)
-    admin.html         → dashboard /admin (mobile-friendly)
-    css/style.css      → styling editorial
-    js/public.js       → fetch API publik + lightbox + animasi
-    js/admin.js        → CRUD dashboard + upload
-  uploads/             → penyimpanan gambar (hanya gambar, maks 5 MB)
-  data/                → amirverse.sqlite (dibuat otomatis, jangan di-commit)
-```
+## Data lokal lama
 
-## 3. API
-
-Publik (GET): `/api/profile /api/education /api/org /api/professional /api/project /api/albums /api/social /api/skills`
-Auth: `POST /api/auth/login|logout`, `GET /api/auth/me`, `POST /api/auth/change-password`
-Admin (wajib login): `PUT /api/profile|social|project`, CRUD `/api/education|org_experience|professional|albums`, CRUD `/api/photos`, `POST /api/upload` (multipart `image`).
-
-## 4. Catatan keamanan & kejujuran data
-
-- Password tidak ada di frontend; hash bcrypt hanya di server/database.
-- Upload difilter MIME gambar + limit 5 MB, disajikan statis dari `/uploads`.
-- Tidak ada klaim berlebihan: jika album kosong / foto belum ada, tampil placeholder netral "Ganti via dashboard /admin".
-- Hanya 1 proyek (Skena Digital) sesuai instruksi. Magang PT Semen Padang tampil tanpa detail pekerjaan.
-- Kemampuan statis: Word, Excel, Access, PowerPoint (bisa dipindah ke DB bila perlu).
-```
+`server.js`, SQLite di `data/`, dan file di `uploads/` dipertahankan sebagai data/backend lokal lama. Website Vercel tidak lagi memakai backend tersebut; perubahan lokal di SQLite tidak otomatis tersalin ke Appwrite. Tidak ada data yang dihapus atau diimpor otomatis.

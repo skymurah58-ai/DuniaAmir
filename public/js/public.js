@@ -1,41 +1,306 @@
-async function j(u){const r=await fetch(u);return r.json()}
-function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-(async()=>{
-  document.getElementById('yr').textContent=new Date().getFullYear();
-  const [p,edu,org,prof,proj,albums,soc,skills]=await Promise.all([
-    j('/api/profile'),j('/api/education'),j('/api/org'),j('/api/professional'),j('/api/project'),j('/api/albums'),j('/api/social'),j('/api/skills')
+import { appwriteConfig, fileViewUrl, listAllRows } from '../../src/lib/appwrite.js';
+
+const $ = (id) => document.getElementById(id);
+const experienceCategories = new Set(['INTERNSHIP', 'PROFESSIONAL', 'EMPLOYMENT', 'WORK']);
+
+function reportLoadError(message) {
+  let status = $('siteStatus');
+  if (!status) {
+    status = document.createElement('div');
+    status.id = 'siteStatus';
+    status.className = 'site-status';
+    status.setAttribute('role', 'status');
+    const nav = document.querySelector('.nav');
+    nav.insertAdjacentElement('afterend', status);
+  }
+  status.hidden = false;
+  status.textContent = message;
+}
+
+async function load(label, callback, fallback) {
+  try {
+    return await callback();
+  } catch (error) {
+    console.error(`Gagal memuat ${label} dari Appwrite.`, error);
+    reportLoadError(`Sebagian konten (${label}) belum dapat dimuat. Coba muat ulang halaman.`);
+    return fallback;
+  }
+}
+
+function rowsFor(tableId) {
+  return listAllRows(tableId);
+}
+
+function safeWebUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function renderProfile(profile) {
+  if (!profile) {
+    reportLoadError('Profil Appwrite belum diisi. Lengkapi melalui dashboard /admin.');
+    return;
+  }
+
+  $('capName').textContent = String(profile.full_name || '').toUpperCase();
+  $('mIdentity').textContent = profile.identity || '';
+  $('mInst').textContent = [profile.institution, profile.period].filter(Boolean).join(' • ');
+  $('mTagline').textContent = profile.headline || '';
+  $('bio').textContent = profile.bio || '';
+
+  if (profile.profile_image_id) {
+    const image = document.createElement('img');
+    image.src = fileViewUrl(profile.profile_image_id);
+    image.alt = profile.full_name || 'Foto profil';
+    $('photoFrame').replaceChildren(image);
+  }
+
+  const email = profile.email || '';
+  $('cEmail').textContent = email;
+  $('bEmail').href = email ? `mailto:${encodeURIComponent(email).replace(/%40/gi, '@')}` : '#';
+
+  const instagramValue = (profile.instagram_url || '').trim();
+  const instagramUrl = instagramValue.startsWith('@')
+    ? `https://instagram.com/${encodeURIComponent(instagramValue.slice(1))}`
+    : safeWebUrl(instagramValue);
+  $('bIg').href = instagramUrl || '#';
+  $('bIg').textContent = instagramValue.startsWith('@') ? instagramValue : 'Instagram ↗';
+
+  const linkedinUrl = safeWebUrl((profile.linkedin_url || '').trim());
+  $('bLi').href = linkedinUrl || '#';
+}
+
+function renderEducation(rows) {
+  $('eduList').replaceChildren();
+  if (!rows.length) {
+    $('eduList').textContent = '—';
+    return;
+  }
+  rows.forEach((row, index) => {
+    const item = document.createElement('div');
+    item.className = `t-item${index === rows.length - 1 ? ' hot' : ''}`;
+    const period = document.createElement('div');
+    period.className = 'period';
+    period.textContent = row.period || '';
+    const heading = document.createElement('h3');
+    heading.style.margin = '4px 0';
+    heading.textContent = [row.institution, row.qualification].filter(Boolean).join(' — ');
+    item.append(period, heading);
+    if (row.description) {
+      const description = document.createElement('p');
+      description.style.margin = '0';
+      description.textContent = row.description;
+      item.append(description);
+    }
+    $('eduList').append(item);
+  });
+}
+
+function renderExperience(rows) {
+  $('orgList').replaceChildren();
+  $('profList').replaceChildren();
+  const organizationRows = rows.filter((row) => {
+    const category = String(row.category || '').toUpperCase();
+    return !experienceCategories.has(category);
+  });
+  const professionalRows = rows.filter((row) => experienceCategories.has(String(row.category || '').toUpperCase()));
+
+  if (!organizationRows.length) $('orgList').textContent = '—';
+  organizationRows.forEach((row) => {
+    const item = document.createElement('div');
+    item.className = 't-item';
+    const period = document.createElement('div');
+    period.className = 'period';
+    period.textContent = row.period || '';
+    const heading = document.createElement('h3');
+    heading.style.margin = '4px 0';
+    heading.textContent = [row.position, row.organization].filter(Boolean).join(' — ');
+    item.append(period, heading);
+    if (row.description) {
+      const description = document.createElement('p');
+      description.style.margin = '0';
+      description.style.color = '#555';
+      description.textContent = row.description;
+      item.append(description);
+    }
+    $('orgList').append(item);
+  });
+
+  if (!professionalRows.length) $('profList').textContent = '—';
+  professionalRows.forEach((row) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const heading = document.createElement('h3');
+    heading.textContent = row.organization || row.position || '';
+    card.append(heading);
+    [row.position, row.period].filter(Boolean).forEach((value) => {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = value;
+      card.append(tag);
+    });
+    $('profList').append(card);
+  });
+}
+
+function renderProjects(rows) {
+  const container = $('projectCard');
+  container.replaceChildren();
+  if (!rows.length) {
+    container.textContent = '—';
+    return;
+  }
+  rows.forEach((row) => {
+    const card = document.createElement('article');
+    card.className = 'project-item';
+    if (row.status) {
+      const status = document.createElement('span');
+      status.className = 'tag';
+      status.textContent = row.status;
+      card.append(status);
+    }
+    const heading = document.createElement('h3');
+    heading.style.fontFamily = 'var(--font-d)';
+    heading.style.fontSize = '30px';
+    heading.style.margin = '10px 0';
+    heading.textContent = row.title || '';
+    card.append(heading);
+
+    const summary = document.createElement('p');
+    const details = [];
+    if (row.role) details.push(`Peran: ${row.role}`);
+    if (row.field) details.push(`Bidang: ${row.field}`);
+    if (row.output) details.push(`Hasil pekerjaan: ${row.output}`);
+    if (row.tagline) details.push(row.tagline);
+    summary.textContent = details.join(' • ');
+    card.append(summary);
+
+    if (row.description) {
+      const description = document.createElement('p');
+      description.textContent = row.description;
+      card.append(description);
+    }
+    container.append(card);
+  });
+}
+
+function galleryAlbums(rows) {
+  const albums = new Map();
+  for (const row of rows) {
+    const title = row.title || 'Galeri';
+    if (!albums.has(title)) albums.set(title, { title, description: row.album_description || '', photos: [] });
+    const album = albums.get(title);
+    if (!album.description && row.album_description) album.description = row.album_description;
+    if (row.image) album.photos.push(row);
+  }
+  return [...albums.values()];
+}
+
+function renderGallery(rows) {
+  const container = $('albums');
+  container.replaceChildren();
+  const albums = galleryAlbums(rows);
+  if (!albums.length) {
+    container.textContent = 'Belum ada album. Tambahkan melalui dashboard /admin.';
+    return;
+  }
+
+  const lightbox = $('lightbox');
+  const lightboxImage = $('lbImg');
+  for (const album of albums) {
+    const section = document.createElement('section');
+    section.className = 'album';
+    const header = document.createElement('div');
+    header.className = 'album-head';
+    const heading = document.createElement('h3');
+    heading.textContent = album.title;
+    const count = document.createElement('span');
+    count.textContent = `${album.photos.length} foto`;
+    header.append(heading, count);
+    section.append(header);
+    if (album.description) {
+      const description = document.createElement('p');
+      description.style.padding = '0 18px';
+      description.style.color = '#555';
+      description.textContent = album.description;
+      section.append(description);
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'thumbs';
+    if (!album.photos.length) {
+      const empty = document.createElement('p');
+      empty.style.padding = '0 18px';
+      empty.textContent = 'Album kosong.';
+      grid.append(empty);
+    }
+    album.photos.forEach((photo) => {
+      const image = document.createElement('img');
+      image.loading = 'lazy';
+      image.src = fileViewUrl(photo.image);
+      image.alt = photo.caption || album.title;
+      image.title = photo.caption || '';
+      image.addEventListener('click', () => {
+        lightboxImage.src = image.src;
+        lightbox.classList.add('open');
+      });
+      grid.append(image);
+    });
+    section.append(grid);
+    container.append(section);
+  }
+}
+
+function renderSkills() {
+  const skills = ['Microsoft Word', 'Microsoft Excel', 'Microsoft Access', 'Microsoft PowerPoint'];
+  $('skillList').replaceChildren();
+  skills.forEach((skill) => {
+    const item = document.createElement('span');
+    item.className = 'skill';
+    item.textContent = skill;
+    $('skillList').append(item);
+  });
+}
+
+async function loadProfile() {
+  const rows = await rowsFor(appwriteConfig.profileTableId);
+  if (rows.length > 1) throw new Error('Tabel profile memiliki lebih dari satu baris.');
+  return rows[0] || null;
+}
+
+async function initializePublicSite() {
+  $('yr').textContent = new Date().getFullYear();
+  const [profile, education, experience, projects, gallery] = await Promise.all([
+    load('profil', loadProfile, null),
+    load('pendidikan', () => rowsFor(appwriteConfig.educationTableId), []),
+    load('pengalaman', () => rowsFor(appwriteConfig.experienceTableId), []),
+    load('proyek', () => rowsFor(appwriteConfig.projectsTableId), []),
+    load('galeri', () => rowsFor(appwriteConfig.galleryTableId), [])
   ]);
-  // hero
-  document.getElementById('capName').textContent=(p.name||'').toUpperCase();
-  document.getElementById('mIdentity').textContent=p.identity||'';
-  document.getElementById('mInst').textContent=`${p.institution||''} • ${p.period||''}`;
-  document.getElementById('mTagline').textContent=p.tagline||'';
-  document.getElementById('bio').textContent=p.bio||'';
-  const fr=document.getElementById('photoFrame');
-  if(p.photo_url){fr.innerHTML=`<img src="${esc(p.photo_url)}" alt="Foto profil">`}
-  // edu
-  document.getElementById('eduList').innerHTML=edu.map((e,i)=>`<div class="t-item${i===edu.length-1?' hot':''}"><div class="period">${esc(e.period)}</div><h3 style="margin:4px 0">${esc(e.school)}</h3></div>`).join('')||'<p>—</p>';
-  // org
-  document.getElementById('orgList').innerHTML=org.map(o=>`<div class="t-item"><div class="period">${esc(o.period)}</div><h3 style="margin:4px 0">${esc(o.title)} — ${esc(o.org)}</h3>${o.description?`<p style="margin:0;color:#555">${esc(o.description)}</p>`:''}</div>`).join('')||'<p>—</p>';
-  // prof (tanpa detail pekerjaan, sesuai permintaan)
-  document.getElementById('profList').innerHTML=prof.map(x=>`<div class="card"><h3>${esc(x.company)}</h3><span class="tag">${esc(x.unit)}</span><span class="tag">${esc(x.period)}</span></div>`).join('')||'<p>—</p>';
-  document.getElementById('skillList').innerHTML=skills.map(s=>`<span class="skill">${esc(s)}</span>`).join('');
-  // project tunggal
-  document.getElementById('projectCard').innerHTML=`<span class="tag">${esc(proj.status)}</span><h3 style="font-family:var(--font-d);font-size:30px;margin:10px 0">${esc(proj.name)}</h3><p><b>Peran:</b> ${esc(proj.role)}<br><b>Bidang:</b> ${esc(proj.field)}<br><b>Hasil pekerjaan:</b> ${esc(proj.output)}</p>${proj.description?`<p>${esc(proj.description)}</p>`:''}`;
-  // gallery
-  const box=document.getElementById('albums');
-  if(!albums.length){box.innerHTML='<p>Belum ada album. Upload via dashboard /admin</p>'}
-  else box.innerHTML=albums.map(a=>`<div class="album"><div class="album-head"><h3>${esc(a.title)}</h3><span>${a.photos.length} foto</span></div>${a.description?`<p style="padding:0 18px;color:#555">${esc(a.description)}</p>`:''}<div class="thumbs">${a.photos.map(ph=>`<img loading="lazy" src="${esc(ph.url)}" alt="${esc(ph.caption||a.title)}" title="${esc(ph.caption||'')}" onclick="document.getElementById('lbImg').src=this.src;document.getElementById('lightbox').classList.add('open')">`).join('')||'<p style="padding:0 18px">Album kosong.</p>'}</div></div>`).join('');
-  // contact
-  const email=soc.email||p.email||'';
-  document.getElementById('cEmail').textContent=email;
-  document.getElementById('bEmail').href='mailto:'+email;
-  const ig=(soc.instagram||'').replace('@','');
-  document.getElementById('bIg').href='https://instagram.com/'+ig;
-  document.getElementById('bIg').textContent='@'+ig+' ↗';
-  document.getElementById('bLi').href=soc.linkedin||'#';
-  // reveal
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.08});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-  document.getElementById('lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')e.target.classList.remove('open')});
-})();
+  renderProfile(profile);
+  renderEducation(education);
+  renderExperience(experience);
+  renderProjects(projects);
+  renderGallery(gallery);
+  renderSkills();
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add('in');
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
+
+  $('lightbox').addEventListener('click', (event) => {
+    if (event.target.id === 'lightbox') event.target.classList.remove('open');
+  });
+}
+
+initializePublicSite().catch((error) => {
+  console.error('Situs publik gagal diinisialisasi.', error);
+  reportLoadError('Situs gagal memuat sebagian data. Periksa koneksi lalu muat ulang halaman.');
+});
