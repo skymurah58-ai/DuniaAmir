@@ -1,4 +1,5 @@
 import { account, appwriteConfig, fileViewUrl, ID, listAllRows, storage, tablesDB } from '../../src/lib/appwrite.js';
+import { parseSkillSet } from '../../src/lib/skills.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -118,6 +119,7 @@ function fillProfileForm(row) {
   $('f-bio').value = row?.bio || '';
   $('s-ig').value = row?.instagram_url || '';
   $('s-li').value = row?.linkedin_url || '';
+  renderSkillsManager(row?.skill_set);
   if (row?.profile_image_id) {
     $('photoPrev').src = fileViewUrl(row.profile_image_id);
   } else {
@@ -160,6 +162,84 @@ function makeButton(label, className, handler) {
   button.textContent = label;
   button.addEventListener('click', handler);
   return button;
+}
+
+function renderSkillsManager(skillSet) {
+  const container = $('skillRows');
+  container.replaceChildren();
+  for (const [index, skill] of parseSkillSet(skillSet).entries()) {
+    const form = document.createElement('form');
+    form.className = 'row skill-entry';
+    const name = document.createElement('input');
+    name.value = skill.name;
+    name.required = true;
+    name.maxLength = 120;
+    name.setAttribute('aria-label', 'Nama skill');
+    const description = document.createElement('textarea');
+    description.value = skill.description;
+    description.maxLength = 500;
+    description.setAttribute('aria-label', 'Deskripsi skill');
+    const publishLabel = document.createElement('label');
+    publishLabel.className = 'skill-publish';
+    const published = document.createElement('input');
+    published.type = 'checkbox';
+    published.checked = skill.published;
+    publishLabel.append(published, document.createTextNode(' Publikasikan'));
+
+    const saveButton = document.createElement('button');
+    saveButton.className = 'b';
+    saveButton.textContent = 'Simpan';
+    const deleteButton = makeButton('Hapus', 'b danger', async () => {
+      if (!window.confirm(`Hapus skill "${skill.name}"?`)) return;
+      deleteButton.disabled = true;
+      try {
+        const skills = parseSkillSet(profileRow?.skill_set);
+        skills.splice(index, 1);
+        profileRow = await saveProfileData({
+          ...profileDataFromForm(),
+          skill_set: JSON.stringify(skills)
+        });
+        setStatus('dashboardStatus', 'Skill berhasil dihapus.');
+        renderSkillsManager(profileRow.skill_set);
+      } catch (error) {
+        setStatus('dashboardStatus', messageOf(error), true);
+      } finally {
+        deleteButton.disabled = false;
+      }
+    });
+
+    form.append(name, description, publishLabel, saveButton, deleteButton);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const skillName = name.value.trim();
+      if (!skillName) {
+        setStatus('dashboardStatus', 'Nama skill wajib diisi.', true);
+        name.focus();
+        return;
+      }
+      saveButton.disabled = true;
+      try {
+        const skills = parseSkillSet(profileRow?.skill_set);
+        skills[index] = {
+          ...skill,
+          name: skillName,
+          description: description.value.trim(),
+          published: published.checked
+        };
+        profileRow = await saveProfileData({
+          ...profileDataFromForm(),
+          skill_set: JSON.stringify(skills)
+        });
+        setStatus('dashboardStatus', 'Skill berhasil diperbarui.');
+        renderSkillsManager(profileRow.skill_set);
+      } catch (error) {
+        setStatus('dashboardStatus', messageOf(error), true);
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+    container.append(form);
+  }
 }
 
 function renderEntityManager(containerId, rows, fields, tableId, defaults = {}) {
@@ -544,6 +624,38 @@ $('saveProfile').addEventListener('click', async () => {
     setStatus('msgP', messageOf(error), true);
   } finally {
     $('saveProfile').disabled = false;
+  }
+});
+
+$('skillForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = $('skillName').value.trim();
+  if (!name) {
+    setStatus('dashboardStatus', 'Nama skill wajib diisi.', true);
+    $('skillName').focus();
+    return;
+  }
+  $('addSkill').disabled = true;
+  try {
+    const skills = parseSkillSet(profileRow?.skill_set);
+    skills.push({
+      id: ID.unique(),
+      name,
+      description: $('skillDescription').value.trim(),
+      published: $('skillPublished').checked
+    });
+    profileRow = await saveProfileData({
+      ...profileDataFromForm(),
+      skill_set: JSON.stringify(skills)
+    });
+    $('skillForm').reset();
+    $('skillPublished').checked = true;
+    setStatus('dashboardStatus', 'Skill berhasil ditambahkan.');
+    renderSkillsManager(profileRow.skill_set);
+  } catch (error) {
+    setStatus('dashboardStatus', messageOf(error), true);
+  } finally {
+    $('addSkill').disabled = false;
   }
 });
 

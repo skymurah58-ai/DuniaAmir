@@ -31,13 +31,13 @@ Pastikan platform lokal dan domain Vercel terdaftar pada Appwrite. Izin tabel ha
 
 Kolom yang digunakan:
 
-- `profile`: kolom yang sudah ada (`full_name`, `headline`, `bio`, `profile_image_id`, `email`, `instagram_url`, `linkedin_url`) ditambah `identity`, `institution`, dan `period` (String).
+- `profile`: fitur memakai kolom yang tersedia (`full_name`, `headline`, `bio`, `profile_image_id`, `email`, `instagram_url`, `linkedin_url`, `identity`, `institution`, `period`, dan `skill_set`). Tab Skills & Arsenal menyimpan nama, deskripsi, serta status publikasi di `skill_set`; format daftar satu skill per baris lama tetap dibaca.
 - `education`: `institution`, `qualification`, `period`, `description` (String), `sort_order` (Integer).
 - `experience`: `position`, `organization`, `period`, `category`, `description` (String), `sort_order` (Integer).
 - `projects`: `title`, `tagline`, `field`, `output`, `description`, `status`, `role` (String), `sort_order` (Integer).
 - `gallery`: `title`, `album_description`, `caption`, `image` (String; `image` opsional untuk album kosong), `sort_order` (Integer).
 
-Tambahkan kolom yang belum tersedia pada tabel Appwrite yang sudah ada; jangan membuat tabel duplikat. `image` dan `profile_image_id` menyimpan File ID dari bucket, bukan URL lokal. Bucket perlu mengizinkan gambar JPEG, PNG, WebP, GIF, dan BMP dengan batas ukuran maksimal 5 MB.
+Fitur tidak membuat atau mengubah skema, tabel, bucket, maupun konfigurasi Appwrite; kolom yang digunakan harus sudah tersedia. `image` dan `profile_image_id` menyimpan File ID dari bucket, bukan URL lokal. Bucket perlu mengizinkan gambar JPEG, PNG, WebP, GIF, dan BMP dengan batas ukuran maksimal 5 MB.
 
 ## Data lokal lama
 

@@ -59,13 +59,17 @@
 </div></section>
 
 <section id="projects"><div class="wrap reveal">
-  <div class="sec-head"><span class="num">04</span><h2>Projects</h2><span class="sub">/ cuma 1, tapi legit</span></div>
+  <div class="sec-head"><span class="num">04</span><h2>Projects</h2></div>
   <div class="card" id="projectCard"></div>
 </div></section>
 
 <section id="gallery"><div class="wrap reveal">
-  <div class="sec-head"><span class="num">05</span><h2>Gallery</h2><span class="sub">/ klik foto = zoom, fr!</span></div>
-  <div id="albums"><p>Belum ada album.</p></div>
+  <div class="sec-head"><span class="num">05</span><h2>Gallery</h2><span class="sub">/ geser ke samping • klik foto = zoom</span></div>
+  <div class="gallery-carousel">
+    <button class="gallery-nav" id="galleryPrev" type="button" aria-label="Album sebelumnya" aria-controls="albums">←</button>
+    <div id="albums"><p>Belum ada album.</p></div>
+    <button class="gallery-nav" id="galleryNext" type="button" aria-label="Album berikutnya" aria-controls="albums">→</button>
+  </div>
 </div></section>
 
 <section id="contact"><div class="wrap reveal">
@@ -83,7 +87,7 @@
 </div></section>
 
 <footer><div class="wrap">© <span id="yr"></span> AMIR RABBANI AWWAB — AMIRVERSE. Made with ☕ in Padang. Admin? <a href="/admin">Login sini →</a></div></footer>
-<div id="lightbox"><button onclick="document.getElementById('lightbox').classList.remove('open')">✕</button><img id="lbImg" alt=""></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri"><button id="lbClose" aria-label="Tutup foto">✕</button><img id="lbImg" alt=""></div>
 <script type="module" src="/js/public.js"></script>
 </body>
 </html>

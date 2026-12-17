@@ -1,4 +1,5 @@
 import { appwriteConfig, fileViewUrl, listAllRows } from '../../src/lib/appwrite.js';
+import { parseSkillSet } from '../../src/lib/skills.js';
 
 const $ = (id) => document.getElementById(id);
 const experienceCategories = new Set(['INTERNSHIP', 'PROFESSIONAL', 'EMPLOYMENT', 'WORK']);
@@ -202,12 +203,28 @@ function galleryAlbums(rows) {
 
 function renderGallery(rows) {
   const container = $('albums');
+  container.classList.add('album-strip');
+  container.setAttribute('role', 'region');
+  container.setAttribute('aria-label', 'Album galeri, geser ke samping untuk melihat album lainnya');
   container.replaceChildren();
   const albums = galleryAlbums(rows);
+  const previous = $('galleryPrev');
+  const next = $('galleryNext');
+  previous.hidden = !albums.length;
+  next.hidden = !albums.length;
   if (!albums.length) {
     container.textContent = 'Belum ada album. Tambahkan melalui dashboard /admin.';
     return;
   }
+
+  const updateGalleryNavigation = () => {
+    previous.disabled = container.scrollLeft <= 0;
+    next.disabled = container.scrollLeft + container.clientWidth >= container.scrollWidth - 1;
+  };
+  previous.onclick = () => container.scrollBy({ left: -container.clientWidth, behavior: 'smooth' });
+  next.onclick = () => container.scrollBy({ left: container.clientWidth, behavior: 'smooth' });
+  container.addEventListener('scroll', updateGalleryNavigation, { passive: true });
+  window.addEventListener('resize', updateGalleryNavigation);
 
   const lightbox = $('lightbox');
   const lightboxImage = $('lbImg');
@@ -253,15 +270,24 @@ function renderGallery(rows) {
     section.append(grid);
     container.append(section);
   }
+  requestAnimationFrame(updateGalleryNavigation);
 }
 
-function renderSkills() {
-  const skills = ['Microsoft Word', 'Microsoft Excel', 'Microsoft Access', 'Microsoft PowerPoint'];
+function renderSkills(skillSet) {
+  const skills = parseSkillSet(skillSet).filter((skill) => skill.published);
+  if (!skills.length && !String(skillSet || '').trim()) {
+    skills.push(
+      { name: 'Microsoft Word' },
+      { name: 'Microsoft Excel' },
+      { name: 'Microsoft Access' },
+      { name: 'Microsoft PowerPoint' }
+    );
+  }
   $('skillList').replaceChildren();
   skills.forEach((skill) => {
     const item = document.createElement('span');
     item.className = 'skill';
-    item.textContent = skill;
+    item.textContent = skill.name;
     $('skillList').append(item);
   });
 }
@@ -286,7 +312,7 @@ async function initializePublicSite() {
   renderExperience(experience);
   renderProjects(projects);
   renderGallery(gallery);
-  renderSkills();
+  renderSkills(profile?.skill_set);
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -297,6 +323,10 @@ async function initializePublicSite() {
 
   $('lightbox').addEventListener('click', (event) => {
     if (event.target.id === 'lightbox') event.target.classList.remove('open');
+  });
+  $('lbClose').addEventListener('click', () => $('lightbox').classList.remove('open'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') $('lightbox').classList.remove('open');
   });
 }
 
