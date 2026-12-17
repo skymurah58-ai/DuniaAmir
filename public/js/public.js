@@ -157,7 +157,7 @@ function renderProjects(rows) {
   }
   rows.forEach((row) => {
     const card = document.createElement('article');
-    card.className = 'project-item';
+    card.className = 'card project-item';
     if (row.status) {
       const status = document.createElement('span');
       status.className = 'tag';
